@@ -31,7 +31,7 @@ All of this fit into twelve days, and the schema changed three times along the w
 
 At first Boards was built by one person, who was also its main user. The problem was that the boards mixed personal affairs with everything related to Laraue. A board (an epic in the code) is a kanban board with its own columns, and there was no level above it that would let us split boards by project.
 
-We looked at how Jira solves it, where work is grouped by projects, and adapted that. We called the new entity a **space**, which is also what Confluence calls its sections. A space is a group of boards with a name and a color. The product hierarchy became **Space → Board → Issue**. The [documentation](https://boards.laraue.com/en/documentation) uses "board" and "epic" interchangeably.
+We looked at how Jira solves it, where work is grouped by projects, and adapted that. We called the new entity a **space**, which is also what Confluence calls its sections. A space is a group of boards with a name and a color. The product hierarchy became **Space → Board → Issue**. The [documentation](https://boards.laraue.com/documentation) uses "board" and "epic" interchangeably.
 
 ## Groundwork: the rename and user preferences
 
