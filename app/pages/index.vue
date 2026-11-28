@@ -50,7 +50,7 @@ useSchemaOrg([
 {
   "en": {
     "seo_title": "Laraue Software — Focused Tools for Productive People",
-    "seo_description": "Laraue Software builds reliable, privacy-first tools for people who work with information. Try Laraue Boards — turn Telegram messages into cards, and let your AI agent manage them over MCP.",
+    "seo_description": "Laraue Software builds reliable, privacy-first tools for people who work with information. Laraue Boards turns Telegram messages into cards for your AI agent.",
     "hero_eyebrow": "Laraue Software",
     "hero_title_1": "Software built",
     "hero_title_2": "with",
@@ -139,8 +139,8 @@ useSchemaOrg([
     "fc_bio": "We're an indie development organization focused on building reusable libraries and purposeful tools. Driven by a passion for clean, efficient software — and the belief that small teams can ship things that matter."
   },
   "ru": {
-    "seo_title": "Laraue Software — Приложения и билиотеки для увеличения продуктивности",
-    "seo_description": "Laraue Software создаёт узкоспециализированные, надёжные инструменты. Попробуйте Laraue Boards — сообщения Telegram превращаются в карточки, а ИИ-агент помогает вести доску через MCP.",
+    "seo_title": "Laraue Software — приложения и библиотеки для продуктивности",
+    "seo_description": "Laraue Software создаёт узкоспециализированные, надёжные инструменты. Laraue Boards превращает сообщения Telegram в карточки, а ИИ-агент ведёт доску через MCP.",
     "hero_eyebrow": "Laraue Software",
     "hero_title_1": "ПО, созданное",
     "hero_title_2": "с",
