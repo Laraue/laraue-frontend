@@ -71,7 +71,7 @@ claude mcp add --transport http boards https://boards.laraue.com/boards-mcp/mcp 
   --header "X-Api-Key: YOUR_API_KEY"
 ```
 
-The full steps for Claude Code, Cursor and Claude on desktop are on the [MCP page](https://boards.laraue.com/en/documentation/integrations/mcp).
+The full steps for Claude Code, Cursor and Claude on desktop are on the [MCP page](https://boards.laraue.com/documentation/integrations/mcp).
 
 ## The first test, and the loop
 
@@ -104,7 +104,7 @@ There are smaller limits too. Attachments are limited to images (JPEG and PNG, u
 
 ## Try it
 
-Create an API key, add the server to Claude Code or Cursor, and ask: *"List the spaces in my Boards organization."* If it answers with your spaces, you are connected. The [backlog guide](https://boards.laraue.com/en/documentation/use-cases/ai-agent-backlog) lists what to ask next, and Boards itself is at [boards.laraue.com](https://boards.laraue.com).
+Create an API key, add the server to Claude Code or Cursor, and ask: *"List the spaces in my Boards organization."* If it answers with your spaces, you are connected. The [backlog guide](https://boards.laraue.com/documentation/use-cases/ai-agent-backlog) lists what to ask next, and Boards itself is at [boards.laraue.com](https://boards.laraue.com).
 
 ## What comes next
 
