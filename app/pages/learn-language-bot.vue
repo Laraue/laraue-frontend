@@ -19,6 +19,7 @@ import LSection from "~/components/landins/LSection.vue";
 import LCallToAction from "~/components/landins/LCallToAction.vue";
 import LVideo from "~/components/landins/LVideo.vue";
 import LZoomImage from "~/components/landins/LZoomImage.vue";
+import LFaqSection from "~/components/landins/LFaqSection.vue";
 // The bot's video on the Laraue YouTube channel, recorded in laraue-videos (MIN-55).
 const videoId = "ItFpkDgZ3Kg";
 // The poster and the screenshots are on the static images server (/static/images), which
@@ -88,6 +89,11 @@ const supportedLanguages = ref([
 // /start source label: users who come from this page show up as "landing" in the bot's funnel.
 const botLink = "https://t.me/learn_lang_bot?start=source-landing";
 
+const faqItems = computed(() => [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+  question: t(`faq${n}q`),
+  answer: t(`faq${n}a`),
+})))
+
 const ogImageUrl = getStaticOgImageUrl('learn-language-bot-og');
 useSeoMeta({
   title: computed(() => t('seoTitle')),
@@ -123,14 +129,10 @@ useSchemaOrg([
   }),
   {
     '@type': 'FAQPage',
-    mainEntity: [
-      { '@type': 'Question', name: t('faq1q'), acceptedAnswer: { '@type': 'Answer', text: t('faq1a') } },
-      { '@type': 'Question', name: t('faq2q'), acceptedAnswer: { '@type': 'Answer', text: t('faq2a') } },
-      { '@type': 'Question', name: t('faq3q'), acceptedAnswer: { '@type': 'Answer', text: t('faq3a') } },
-      { '@type': 'Question', name: t('faq4q'), acceptedAnswer: { '@type': 'Answer', text: t('faq4a') } },
-      { '@type': 'Question', name: t('faq5q'), acceptedAnswer: { '@type': 'Answer', text: t('faq5a') } },
-      { '@type': 'Question', name: t('faq6q'), acceptedAnswer: { '@type': 'Answer', text: t('faq6a') } },
-    ]
+    // The same questions as the FAQ section: structured data must match what the page shows.
+    mainEntity: faqItems.value.map(({ question, answer }) => ({
+      '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
   },
   defineVideo({
     name: t('video_title'),
@@ -169,6 +171,10 @@ useSchemaOrg([
     "faq5a": "Yes, if you want it to. After your first quiz the bot offers a daily reminder at the time you choose, and you can turn it off in Settings. It writes only on days you haven't practiced yet.",
     "faq6q": "How do I see my progress?",
     "faq6a": "My Progress shows your days in a row, this week's quizzes and accuracy, learned words per CEFR level and the words you miss most, with a button for a review quiz built from them.",
+    "faq7q": "How do I find the bot in Telegram?",
+    "faq7a": "Search {'@'}learn_lang_bot in Telegram, or open t.me/learn_lang_bot, and press Start.",
+    "faq_label": "Questions",
+    "faq_title": "Frequently Asked Questions",
     "sec_overview": "Overview",
     "sec_features": "Features",
     "sec_how": "How it works",
@@ -269,6 +275,10 @@ useSchemaOrg([
     "faq5a": "Да, если захотите. После первого квиза бот предложит ежедневное напоминание в удобное время, выключить его можно в настройках. Он пишет только в те дни, когда вы ещё не занимались.",
     "faq6q": "Где посмотреть прогресс?",
     "faq6a": "В разделе «Мой прогресс»: дни подряд, квизы и точность за неделю, выученные слова по уровням CEFR и слова, в которых вы чаще ошибаетесь, — с кнопкой квиза на повторение из них.",
+    "faq7q": "Как найти бота в Telegram?",
+    "faq7a": "Найдите {'@'}learn_lang_bot в поиске Telegram или откройте t.me/learn_lang_bot и нажмите «Запустить».",
+    "faq_label": "Вопросы",
+    "faq_title": "Часто задаваемые вопросы",
     "sec_overview": "Обзор",
     "sec_features": "Функции",
     "sec_how": "Как это работает",
@@ -529,6 +539,9 @@ useSchemaOrg([
         </div>
       </div>
     </LSection>
+
+    <!-- ══ FAQ ══ -->
+    <LFaqSection :pre-title="t('faq_label')" :title="t('faq_title')" :items="faqItems" />
 
     <!-- ══ OPEN SOURCE ══ -->
     <section class="oss" id="oss">
