@@ -18,7 +18,8 @@
     "nav_about": "About",
     "footer_privacy": "Privacy policy",
     "footer_terms": "Public offer",
-    "footer_seller": "Ilya A. Belyansky, self-employed (tax on professional income), INN 344714008567"
+    "footer_seller": "Ilia Belianskii, Individual Entrepreneur, registration no. 305905063, 49 B. Zhghenti St., Floor 1, Apt. 20, Tbilisi, Georgia",
+    "footer_refunds": "Refund policy"
   },
   "ru": {
     "footer_tag": "Небольшая команда. Серьёзный подход.",
@@ -32,7 +33,8 @@
     "nav_about": "О нас",
     "footer_privacy": "Политика конфиденциальности",
     "footer_terms": "Публичная оферта",
-    "footer_seller": "Белянский Илья Александрович, самозанятый (налог на профессиональный доход), ИНН 344714008567"
+    "footer_seller": "Илья Белянский, индивидуальный предприниматель, рег. № 305905063, Грузия, Тбилиси, Ваке-Сабуртало, ул. Б. Жгенти, 49, этаж 1, кв. 20",
+    "footer_refunds": "Условия возврата"
   }
 }
 </i18n>
@@ -64,6 +66,7 @@
             <li><a :href="localePath('blog')">{{ t('footer_blog') }}</a></li>
             <li><a rel="nofollow" target="_blank" href="https://github.com/Laraue">GitHub</a></li>
             <li><a :href="`${boardsUrl}/terms`">{{ t('footer_terms') }}</a></li>
+            <li><a :href="`${boardsUrl}/refund-policy`">{{ t('footer_refunds') }}</a></li>
             <li><a :href="localePath('privacy')">{{ t('footer_privacy') }}</a></li>
           </ul>
         </div>
@@ -79,8 +82,6 @@
         <span>{{ t('footer_seller') }}</span>
         <span>
           <a class="footer-legal-link" href="mailto:info@laraue.com">info@laraue.com</a>
-          ·
-          <a class="footer-legal-link" href="tel:+79955994842">+7-995-599-48-42</a>
         </span>
       </div>
     </div>
