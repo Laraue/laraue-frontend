@@ -77,6 +77,7 @@ const contactEmail = 'info@laraue.com'
         <li>{{ t('shareTelegram') }}</li>
         <li>{{ t('shareGoogle') }}</li>
         <li>{{ t('shareAi') }}</li>
+        <li>{{ t('shareAssistants') }}</li>
         <li>{{ t('sharePayments') }}</li>
         <li>{{ t('shareAnalytics') }}</li>
       </ul>
@@ -111,7 +112,7 @@ const contactEmail = 'info@laraue.com'
     "seoTitle": "Privacy Policy — Laraue",
     "seoDescription": "How Laraue Boards and laraue.com collect, use and protect your data.",
     "title": "Privacy Policy",
-    "updated": "Last updated: December 2, 2026",
+    "updated": "Last updated: December 8, 2026",
     "intro": "This policy explains what data Laraue Software collects when you use the laraue.com website and Laraue Boards (the web app, the Telegram bot and the MCP integration), how it is used, and what choices you have.",
     "whoTitle": "Who we are",
     "whoText": "Laraue Software is operated by Ilia Belianskii, an individual entrepreneur registered in Georgia (registration number 305905063, 49 B. Zhghenti Street, Floor 1, Apartment 20, Vake-Saburtalo, Tbilisi). For any privacy question or request, contact us at",
@@ -148,6 +149,7 @@ const contactEmail = 'info@laraue.com'
     "shareTelegram": "Telegram — to operate the bot and sign-in with Telegram.",
     "shareGoogle": "Google — to operate sign-in with Google.",
     "shareAi": "An AI model provider — only the text of the content you send to an AI feature (for example a message saved with /aisave), to generate the result.",
+    "shareAssistants": "AI assistants you connect yourself, for example Claude or ChatGPT over MCP — they receive the data they request from the organization you connected, including member names and saved Telegram messages with their senders' names. What the assistant does with it is governed by its provider's privacy policy.",
     "sharePayments": "Paddle — as Merchant of Record to process payments, handle applicable taxes, issue receipts and provide payment support.",
     "shareAnalytics": "Google Analytics — website analytics, as described above.",
     "shareNoSale": "We never sell your data.",
@@ -166,7 +168,7 @@ const contactEmail = 'info@laraue.com'
     "seoTitle": "Политика конфиденциальности — Laraue",
     "seoDescription": "Какие данные собирают Laraue Boards и laraue.com, как они используются и защищаются.",
     "title": "Политика конфиденциальности",
-    "updated": "Последнее обновление: 2 декабря 2026",
+    "updated": "Последнее обновление: 8 декабря 2026",
     "intro": "Эта политика объясняет, какие данные Laraue Software собирает при использовании сайта laraue.com и Laraue Boards (веб-приложения, Telegram-бота и MCP-интеграции), как они используются и какие у вас есть возможности.",
     "whoTitle": "Кто мы",
     "whoText": "Laraue Software работает под управлением Ильи Белянского, индивидуального предпринимателя, зарегистрированного в Грузии (регистрационный номер 305905063; Грузия, Тбилиси, Ваке-Сабуртало, ул. Б. Жгенти, 49, этаж 1, квартира 20). По вопросам конфиденциальности и запросам о персональных данных пишите на",
@@ -203,6 +205,7 @@ const contactEmail = 'info@laraue.com'
     "shareTelegram": "Telegram — для работы бота и входа через Telegram.",
     "shareGoogle": "Google — для входа через Google.",
     "shareAi": "Поставщику ИИ-моделей — только текст контента, который вы отправляете в ИИ-функцию (например, сообщение, сохранённое через /aisave), чтобы получить результат.",
+    "shareAssistants": "ИИ-ассистентам, которые вы подключаете сами, например Claude или ChatGPT по MCP, — они получают данные подключённой организации, которые запрашивают, включая имена участников и сохранённые сообщения Telegram с именами отправителей. Что ассистент делает с ними дальше, определяет политика конфиденциальности его поставщика.",
     "sharePayments": "Paddle — в качестве Merchant of Record обрабатывает платежи, применимые налоги, выдаёт подтверждения оплаты и оказывает поддержку по платежам.",
     "shareAnalytics": "Google Analytics — аналитика сайта, как описано выше.",
     "shareNoSale": "Мы никогда не продаём ваши данные.",
