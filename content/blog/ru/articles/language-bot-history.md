@@ -219,4 +219,4 @@ cd src && dotnet ef migrations add MigrationName \
 
 - **Репозиторий:** [github.com/Laraue/Laraue.Apps.LearnLanguage](https://github.com/Laraue/Laraue.Apps.LearnLanguage)
 - **Бот:** [@learn_lang_bot](https://t.me/learn_lang_bot)
-- **Сайт:** [laraue.com/learn-language-bot](https://laraue.com/learn-language-bot)
+- **Сайт:** [wordquiz.laraue.com](https://wordquiz.laraue.com)

@@ -107,7 +107,7 @@ test('lists the tools, the projects, each series in order and the other articles
 
     assert.isTrue(llms.startsWith('# Laraue\n\n> '))
     assert.include(llms, `## Tools\n- [Laraue Boards](https://boards.laraue.com)`)
-    assert.include(llms, `- [Vocabulary Bot](${site}/learn-language-bot)`)
+    assert.include(llms, `- [Vocabulary Bot](https://wordquiz.laraue.com)`)
     assert.include(llms, `## Projects\n- [Crawler](${site}/blog/projects/crawler.md): About A crawler for everything\n`)
     assert.include(llms, [
         '## Series: Architecture First',

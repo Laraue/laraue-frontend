@@ -221,4 +221,4 @@ The project is MIT-licensed and open to contributions. The most common contribut
 
 - **Repo:** [github.com/Laraue/Laraue.Apps.LearnLanguage](https://github.com/Laraue/Laraue.Apps.LearnLanguage)
 - **Live bot:** [@learn_lang_bot](https://t.me/learn_lang_bot)
-- **Landing page:** [laraue.com/learn-language-bot](https://laraue.com/learn-language-bot)
+- **Landing page:** [wordquiz.laraue.com](https://wordquiz.laraue.com)

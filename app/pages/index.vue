@@ -7,6 +7,7 @@ import LBlogSection from "~/components/landins/LBlogSection.vue";
 
 const { setLocale, t } = useI18n()
 const localPath = useLocalePath();
+const wordquizUrl = useWordquizUrl();
 const boardsUrl = useBoardsUrl();
 const { getStaticOgImageUrl } = usePathUtil();
 const ogImageUrl = getStaticOgImageUrl('homepage-og');
@@ -375,7 +376,7 @@ useSchemaOrg([
           <div class="tool-card-arrow" data-i18n="try_it">{{ t('try_it') }}</div>
         </a>
 
-        <a :href="localPath('learn-language-bot')" class="tool-card">
+        <a :href="wordquizUrl" class="tool-card">
           <div class="tool-logo">
             <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="48" height="48" fill="#1a1a2e"/>
