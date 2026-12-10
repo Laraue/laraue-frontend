@@ -2,6 +2,7 @@
   const { t } = useI18n()
   const localePath = useLocalePath()
   const boardsUrl = useBoardsUrl()
+  const wordquizUrl = useWordquizUrl()
 </script>
 
 <i18n lang="json">
@@ -57,7 +58,7 @@
             <li><a :href="boardsUrl">Laraue Boards</a></li>
             <li><a :href="localePath('markdown-converter')">{{ t('tool1n') }}</a></li>
             <li><a :href="localePath('crawled-apartments')">{{ t('tool2n_short') }}</a></li>
-            <li><a :href="localePath('learn-language-bot')">{{ t('tool3n') }}</a></li>
+            <li><a :href="wordquizUrl">{{ t('tool3n') }}</a></li>
           </ul>
         </div>
         <div>

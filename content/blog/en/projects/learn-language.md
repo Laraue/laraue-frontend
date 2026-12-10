@@ -11,7 +11,7 @@ seoDescription: How Vocabulary Bot decides what to ask next: new, almost learned
 createdAt: 2025-11-01
 updatedAt: 2026-10-03 15:50
 ---
-**Vocabulary Bot** (`@learn_lang_bot`) is a Telegram quiz bot for learning the most used English words. This page is about how it works inside: the rule for a learned word, the algorithm that picks the next question, the word list and the source code. To use the bot, go to the [product page](https://laraue.com/learn-language-bot). About 350 people have registered in it so far, and about 150 of them started at least one quiz.
+**Vocabulary Bot** (`@learn_lang_bot`) is a Telegram quiz bot for learning the most used English words. This page is about how it works inside: the rule for a learned word, the algorithm that picks the next question, the word list and the source code. To use the bot, go to the [product page](https://wordquiz.laraue.com). About 350 people have registered in it so far, and about 150 of them started at least one quiz.
 
 ## What the user does
 
@@ -55,4 +55,4 @@ To see how the data is organized: words and translations live in `translations.j
 
 ## Use the bot
 
-The steps to start, the languages and the screenshots are on the [product page](https://laraue.com/learn-language-bot). Or open [@learn_lang_bot](https://t.me/learn_lang_bot?start=source-blog) in Telegram directly.
+The steps to start, the languages and the screenshots are on the [product page](https://wordquiz.laraue.com). Or open [@learn_lang_bot](https://t.me/learn_lang_bot?start=source-blog) in Telegram directly.

@@ -56,7 +56,6 @@ export default defineNuxtConfig({
     '/llms.txt': { headers: { 'X-Robots-Tag': 'noindex' } },
     '/': { prerender: true },
     '/crawled-apartments': { prerender: true },
-    '/learn-language-bot': { prerender: true },
     '/privacy': { prerender: true },
   },
   app: {

@@ -89,7 +89,7 @@ const listItem = (siteUrl: string, entry: BlogEntry, title = entry.title): strin
 const tools = (siteUrl: string): string[] => [
     '- [Laraue Boards](https://boards.laraue.com): turn Telegram messages into cards, and let your AI agent ' +
         'manage them over MCP. Its documentation for LLMs: https://boards.laraue.com/llms.txt',
-    `- [Vocabulary Bot](${siteUrl}/learn-language-bot): a free Telegram bot for building your English ` +
+    `- [Vocabulary Bot](https://wordquiz.laraue.com): a free Telegram bot for building your English ` +
         'vocabulary: short quizzes on nearly 6,000 English words from A1 to C1, translated into 10 languages.',
     `- [Markdown Translator](${siteUrl}/markdown-translator): translate Markdown and README.md files between ` +
         '10+ languages online. Headings, code blocks, tables and links stay intact.',

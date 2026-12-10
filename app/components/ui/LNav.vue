@@ -13,6 +13,7 @@ interface MenuItem {
 const { t } = useI18n()
 const localePath = useLocalePath()
 const boardsUrl = useBoardsUrl()
+const wordquizUrl = useWordquizUrl()
 const route = useRoute()
 const menuItems = computed<MenuItem[]>(() => {
   return [
@@ -57,7 +58,7 @@ const menuItems = computed<MenuItem[]>(() => {
       children: [
         {
           text: t('vocabularyBot'),
-          link: localePath("/learn-language-bot"),
+          link: wordquizUrl.value,
           id: "2-1",
           icon: "bot"
         },
