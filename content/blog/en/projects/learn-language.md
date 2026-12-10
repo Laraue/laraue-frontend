@@ -9,13 +9,13 @@ license: PolyForm-Noncommercial-1.0.0
 description: How Vocabulary Bot decides what to ask next: new, almost learned and fading words, the three-in-a-row rule, the word list and the source code.
 seoDescription: How Vocabulary Bot decides what to ask next: new, almost learned and fading words, the three-in-a-row rule, the word list and the source code.
 createdAt: 2025-11-01
-updatedAt: 2026-10-03 15:50
+updatedAt: 2026-12-10 16:05
 ---
 **Vocabulary Bot** (`@learn_lang_bot`) is a Telegram quiz bot for learning the most used English words. This page is about how it works inside: the rule for a learned word, the algorithm that picks the next question, the word list and the source code. To use the bot, go to the [product page](https://wordquiz.laraue.com). About 350 people have registered in it so far, and about 150 of them started at least one quiz.
 
 ## What the user does
 
-You choose a language pair, such as English and Russian or English and Japanese. Then you either start the quiz at once or first pick the topics and the CEFR levels you want to learn first. The bot shows a word and you choose its translation from eight options.
+You choose a language pair, such as English and Russian or English and Japanese. Then you either start the quiz at once or first pick the topics and the CEFR levels you want to learn first. The bot shows a word and you choose its translation from four options.
 
 ![Vocabulary Bot quiz ready to start, showing language pair and level selection before beginning a session](https://laraue.com/static/images/quiz-ready-to-start.jpg)
 
@@ -27,7 +27,7 @@ A pair of words is considered learned when you have chosen the correct translati
 
 ## How the answer options are made
 
-Each question has eight options: the right translation and seven wrong ones. When the wrong options are generated, only translations with the **same part of speech** as the right answer are used. A noun is never offered among adjectives, so you cannot find the answer by the grammar of the words and have to know the meaning.
+Each question has four options: the right translation and three wrong ones. When the wrong options are generated, only translations with the **same part of speech** as the right answer are used. A noun is never offered among adjectives, so you cannot find the answer by the grammar of the words and have to know the meaning.
 
 ## How the quiz picks the next word
 
