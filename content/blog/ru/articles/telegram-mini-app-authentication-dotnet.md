@@ -1,14 +1,14 @@
 ---
-title: Аутентификация Telegram Mini App в .NET от и до — валидация initData, выпуск JWT и фронтенд на Nuxt
+title: Аутентификация в Telegram Mini App на .NET — проверка initData, выпуск JWT и фронтенд на Nuxt
 description: Часть 8 цикла о разработке Telegram-таск-трекера небольшой командой. Как аутентифицировать пользователя Telegram Mini App в .NET и Nuxt: проверка хеша initData через HMAC-SHA256, отклонение устаревших данных по auth_date, выпуск и использование JWT, пользователь из HttpContext и почему важен CORS.
 seoTitle: Аутентификация Telegram Mini App в .NET: initData и JWT
-seoDescription: Как провалидировать initData Telegram Mini App в .NET: хеш HMAC-SHA256, проверка auth_date, JWT и пользователь из HttpContext. Часть 8.
+seoDescription: Как проверить initData Telegram Mini App в .NET: хеш HMAC-SHA256, проверка auth_date, JWT и пользователь из HttpContext. Часть 8.
 type: article
 featured: true
 series: architecture-first
 part: 8
 createdAt: 2026-06-24 08:00
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, dotnet, nuxt, telegram, authentication]
 ---
@@ -34,7 +34,7 @@ tags: [devlog, dotnet, nuxt, telegram, authentication]
 
 Бэкенд — это новый хост, который обрабатывает API-запросы фронтенда Laraue Boards. Название `WebApiHost` говорит о том, что он делает. Хост уже упоминался в [статье про архитектуру бэкенда](clean-dotnet-telegram-bot-architecture), но тогда его ещё не было. Теперь [`WebApiHost`](https://github.com/Laraue/Laraue.Apps.Boards/tree/main/src/Laraue.Apps.Boards.WebApiHost) добавлен в репозиторий.
 
-Новый бэкенд использует общий с `TelegramHost` код: те же модели из `DataAccess`, те же core-сервисы из `Services`. И база у двух сервисов одна. Это не совсем микросервисный подход, но усложнять архитектуру на этом этапе смысла нет. Создание issue из web API идёт по той же логике, что и из Telegram. Новые здесь только слой сервисов для web API и сам хост.
+Новый бэкенд использует общий с `TelegramHost` код: те же модели из `DataAccess`, те же core-сервисы из `Services`. И база у двух сервисов одна. Это не совсем микросервисный подход, но усложнять архитектуру на этом этапе смысла нет. Через веб-API задачи создаются так же, как через Telegram. Новые здесь только слой сервисов для web API и сам хост.
 
 Класс [`Program.cs`](https://github.com/Laraue/Laraue.Apps.Boards/blob/main/src/Laraue.Apps.Boards.WebApiHost/Program.cs) хоста небольшой и по большей части повторяет шаблон web API на ASP.NET Core, с двумя добавлениями, важными для этой статьи: аутентификацией и CORS.
 
@@ -92,7 +92,7 @@ app.Run();
 
 Новых здесь две вещи: `AddAuthentication()` / `UseAuthentication()` и блок с `UseCors()`. Аутентификация нужна, чтобы после проверки init data выдать приложению bearer-токен, а CORS — для локальной разработки, о нём в конце статьи.
 
-### Деление сервисов на Core и Host специфичные
+### Общие сервисы и сервисы конкретного хоста
 
 `AddApplicationServices` — не общий метод для всех хостов: у web API [`AddApplicationServices`](https://github.com/Laraue/Laraue.Apps.Boards/blob/main/src/Laraue.Apps.Boards.WebApiHost/WebApplicationBuilderExtensions.cs) свой. Он регистрирует сервисы этого хоста и вызывает регистрацию общих (core) сервисов.
 
@@ -105,8 +105,8 @@ app.Run();
 1. Приложение проверяет, запущено ли оно внутри Telegram. Для этого достаточно убедиться, что init data доступны (плагин [`auth.init.ts`](https://github.com/Laraue/laraue-boards/blob/185cc189361ba9345913226c10616ab015e958b4/app/plugins/auth.init.ts) из прошлой статьи).
 2. Отправляем init data на эндпоинт аутентификации web API.
 3. Бэкенд проверяет подпись init data по токену бота и возвращает авторизационный **bearer-токен**.
-4. Фронтенд сохраняет bearer в local storage.
-5. Фронтенд запрашивает у бэкенда информацию о пользователе с полученным ранее bearer.
+4. Фронтенд сохраняет токен в localStorage.
+5. Фронтенд запрашивает у бэкенда информацию о пользователе с полученным токеном.
 6. Бэкенд находит пользователя в базе и возвращает его данные.
 7. Фронтенд кладёт данные пользователя в общий composable `appState.ts`.
 
@@ -141,7 +141,7 @@ export const useUserClient = () => {
 }
 ```
 
-`useUserAuthApi` создаёт клиент и задаёт его поведение. Именно здесь bearer из localStorage автоматически добавляется в запросы:
+`useUserAuthApi` создаёт клиент и задаёт его поведение. Именно здесь токен из localStorage автоматически добавляется в запросы:
 
 ```ts
 export const useUserAuthApi = () => {
@@ -159,7 +159,7 @@ export const useUserAuthApi = () => {
 }
 ```
 
-То есть архитектура такая: `userApi` знает, *что* вызывать (эндпоинты и их формы), а `userClient`/`useUserAuthApi` знают, *как* общаться с API (базовый адрес и заголовок с bearer). Адрес `messagesBaseAddress` берётся из рантайм-конфигурации Nuxt в [`nuxt.config.ts`](https://github.com/Laraue/laraue-boards/blob/master/nuxt.config.ts), куда он подставляется из переменной окружения:
+То есть архитектура такая: `userApi` знает, *что* вызывать (эндпоинты и их формы), а `userClient`/`useUserAuthApi` знают, *как* общаться с API (базовый адрес и заголовок с токеном). Адрес `messagesBaseAddress` берётся из рантайм-конфигурации Nuxt в [`nuxt.config.ts`](https://github.com/Laraue/laraue-boards/blob/master/nuxt.config.ts), куда он подставляется из переменной окружения:
 
 ```ts
 runtimeConfig: {
@@ -197,7 +197,7 @@ public class TelegramAuthController(
 }
 ```
 
-Актуальный контроллер ещё кладёт токен в cookie (`AuthCookies.Append`); эта статья идёт по пути, где фронтенд хранит bearer в local storage, так что эту строку можно пропустить. [`TelegramAuthService`](https://github.com/Laraue/Laraue.Apps.Boards/blob/main/src/Laraue.Apps.Boards.WebApiHost/TelegramAuthService.cs) делает две вещи: проверяет init data и выпускает токен для проверенного пользователя.
+Актуальный контроллер ещё кладёт токен в cookie (`AuthCookies.Append`); здесь мы разбираем версию, в которой фронтенд хранит токен в localStorage, так что эту строку можно пропустить. [`TelegramAuthService`](https://github.com/Laraue/Laraue.Apps.Boards/blob/main/src/Laraue.Apps.Boards.WebApiHost/TelegramAuthService.cs) делает две вещи: проверяет init data и выпускает токен для проверенного пользователя.
 
 ```csharp
 public Task<string> Authenticate(
@@ -283,13 +283,13 @@ private static void EnsureAuthIsFresh(long authDate)
 
 Интеграционные тесты покрывают три случая: свежие init data принимаются, данные старше суток дают `403`, данные без `auth_date` дают `403`. Тест подписывает данные сам, а не через боевой метод хеширования, поэтому ошибка в боевом коде не спрячется за тестом.
 
-#### Две заметки: сравнение за постоянное время и проверка для третьей стороны
+#### Сравнение за постоянное время и проверка подписи сторонним сервисом
 
 Сравнение выше использует `Equals(..., StringComparison.OrdinalIgnoreCase)` ради читаемости. Хеши безопаснее сравнивать побайтово за постоянное время через `CryptographicOperations.FixedTimeEquals`: по времени выполнения тогда нельзя понять, сколько первых символов совпало. В нашем коде осталась простая форма; для более открытого сервиса лучше подходит вариант с постоянным временем.
 
 Проверка `hash` требует токен бота, поэтому выполнить её может только ваш бэкенд. Telegram также добавляет в init data поле `signature` — подпись Ed25519, которую третья сторона может проверить, зная только ID вашего бота и публичный ключ Telegram, без токена. Data-check-string для неё начинается с `<bot_id>:WebAppData`. Это нужно, когда init data передают другому сервису. У нашего бэкенда токен есть, поэтому эту проверку мы не используем. Точный формат и публичные ключи описаны в разделе «Validating data for Third-Party Use» [документации Telegram по Mini Apps](https://core.telegram.org/bots/webapps). Проверка `auth_date` из примера выше нужна и здесь, какой бы библиотекой для Ed25519 ни пользоваться.
 
-### Шаг 4: бэкенд выпускает bearer, фронтенд сохраняет его в local storage
+### Шаг 4: бэкенд выпускает JWT, а фронтенд сохраняет его в localStorage
 
 Проверять `initData` при каждом запросе было бы расточительно, поэтому сервер выпускает **bearer-токен**, с которым идут все следующие запросы.
 
@@ -346,9 +346,9 @@ public static SymmetricSecurityKey GetSymmetricSecurityKey(string key)
 
 Claim `tv` — это `TokenVersion` пользователя на момент выпуска токена. Токен, версия в котором меньше текущей версии пользователя, отклоняется, поэтому все токены пользователя можно отозвать одним действием, например после слияния двух аккаунтов. В первой версии этого кода был только claim `id`, версию добавили позже.
 
-#### Как bearer используется для аутентификации каждого следующего запроса
+#### Как сервер проверяет токен при последующих запросах
 
-Строки `AddAuthentication()` и `UseAuthentication()` в `Program.cs` отвечают за проверку bearer. JWT выпускается под именованной *схемой* аутентификации, которая описывает, как проверять такой токен: какие issuer и audience ожидать и каким ключом проверять подпись. `AddAuthentication()` регистрирует схему, `UseAuthentication()` добавляет middleware в пайплайн запроса, и когда приходит запрос с заголовком `Authorization: Bearer <token>`, middleware проверяет подпись, issuer, audience и срок жизни токена и, если всё в порядке, собирает из его claims объект `ClaimsPrincipal` и записывает его в `HttpContext.User`. Отсутствующий, просроченный или подписанный не тем ключом токен отклоняется с `401` ещё до того, как выполнится код любого метода контроллера, помеченного атрибутом `[Authorize]`.
+Строки `AddAuthentication()` и `UseAuthentication()` в `Program.cs` отвечают за проверку токена. JWT выпускается под именованной *схемой* аутентификации, которая описывает, как проверять такой токен: какие issuer и audience ожидать и каким ключом проверять подпись. `AddAuthentication()` регистрирует схему, `UseAuthentication()` добавляет middleware в пайплайн запроса, и когда приходит запрос с заголовком `Authorization: Bearer <token>`, middleware проверяет подпись, issuer, audience и срок жизни токена и, если всё в порядке, собирает из его claims объект `ClaimsPrincipal` и записывает его в `HttpContext.User`. Отсутствующий, просроченный или подписанный не тем ключом токен отклоняется с `401` ещё до того, как выполнится код любого метода контроллера, помеченного атрибутом `[Authorize]`.
 
 Поэтому любой контроллер, унаследованный от `ControllerBase`, может читать `HttpContext.User` в методах, помеченных `[Authorize]`:
 
@@ -360,7 +360,7 @@ public Task<UserDto> GetAsync(CancellationToken ct)
 }
 ```
 
-`HttpContext.User` — это `ClaimsPrincipal`, который middleware собрал из bearer, а `GetId()` — небольшое расширение, которое достаёт ID пользователя обратно из claim `id`, зашитого в токен при логине:
+`HttpContext.User` — это `ClaimsPrincipal`, который middleware сформировал на основе токена, а `GetId()` — небольшое расширение, которое достаёт ID пользователя обратно из claim `id`, зашитого в токен при логине:
 
 ```csharp
 public static Guid GetId(this ClaimsPrincipal claimsPrincipal)
@@ -372,7 +372,7 @@ public static Guid GetId(this ClaimsPrincipal claimsPrincipal)
 
 Bearer здесь — один подписанный JWT, без связки «короткоживущий access-токен + долгоживущий refresh-токен», как в крупных продакшн-приложениях. Всему своё время: мы не хотели тратить много сил на защиту приложения, которым пока пользуются немногие.
 
-### Шаги 5–7: загружаем данные пользователя и кладем их в стейт приложения
+### Шаги 5–7: загружаем данные пользователя и сохраняем их в состоянии приложения
 
 Токен сохраняется через тонкую обёртку над local storage браузера:
 
@@ -416,13 +416,13 @@ const tryAuthWithStoredBearer = async () => {
 }
 ```
 
-`initUserWithBearer` вызывается после входа и отвечает за шаги 4–7: сохраняет bearer, вызывает `loadUser`, чтобы получить `UserDto`, и передаёт его в `initUserWithUserData`, который записывает данные пользователя в общий composable `appState`.
+`initUserWithBearer` вызывается после входа и отвечает за шаги 4–7: сохраняет токен, вызывает `loadUser`, чтобы получить `UserDto`, и передаёт его в `initUserWithUserData`, который записывает данные пользователя в общий composable `appState`.
 
-`tryAuthWithStoredBearer` вызывается из плагина при загрузке приложения и ускоряет повторные заходы. Если в local storage уже есть bearer из прошлой сессии, приложение сразу загружает пользователя и пропускает вход через init data. Если же токена нет или он просрочен (`loadUser` падает с `401`), приложение проходит весь вход заново. Так повторное открытие Mini App получается быстрее.
+`tryAuthWithStoredBearer` вызывается из плагина при загрузке приложения и ускоряет повторные заходы. Если в localStorage остался токен от прошлого сеанса, приложение сразу загружает пользователя и пропускает вход через init data. Если же токена нет или он просрочен (`loadUser` падает с `401`), приложение проходит весь вход заново. Так повторное открытие Mini App получается быстрее.
 
 Итак, в `appState` теперь проверенные данные пользователя. Осталось задеплоить новый хост и убедиться, что на сервере всё работает так же.
 
-## Добавляем web API хост в Docker Compose
+## Добавляем хост веб-API в Docker Compose
 
 Хост web API с минимальной аутентификацией готов, и его можно разворачивать — на том же VPS, где работает `TelegramHost`. API-запросы фронтенда должны попадать в этот хост. Добавляем сервис в `docker-compose` рядом с контейнерами Telegram-бота и PostgreSQL:
 
@@ -475,7 +475,7 @@ Dockerfile в основном повторяет описанный в [ста�
 
 Несколько слов о переменных окружения этого хоста. `Telegram__Token` — токен бота от `@BotFather`, который web API нужен, чтобы валидировать init data. `Auth__Key` — секрет, которым он подписывает выпускаемые JWT. `Cors__Hosts__0/1/2` — список хостов, которым CORS разрешает обращаться к этому бэкенду.
 
-## Маршрутизируем api запросы на web API хост в nginx
+## Настраиваем nginx для передачи запросов к веб-API
 
 В server-блок `nginx.conf` добавляем блоки `location`: запрос на `{servername}/api/notes-board/{0}` должен обработать хост web API по адресу `/api/{0}`:
 
@@ -492,7 +492,7 @@ location ^~ /api/notes-board {
 
 В итоге фронтенд обращается к `/api/notes-board/user` на своём же origin (`boards.laraue.com`), а nginx передаёт запрос на `/api/user` хоста бэкенда.
 
-## CORS: настройка для локальной разработке
+## CORS: настройка для локальной разработки
 
 CORS — Cross-Origin Resource Sharing — это механизм безопасности браузера. По умолчанию браузер не даёт странице с одного origin читать ответы с другого, где «origin» — это сочетание схемы, хоста и порта (`https://boards.laraue.com` — один origin; `https://abc123.ngrok-free.app` — другой).
 
@@ -508,4 +508,4 @@ CORS — Cross-Origin Resource Sharing — это механизм безопа�
 
 ## Что дальше
 
-Следующая статья — о первой настоящей функции веб-приложения: работе с issues. Мы превратим прототип Laraue Boards из HTML-шаблона, сгенерированного ИИ, в настоящие Vue-компоненты, которые работают с бэкендом по API, и расскажем о первой продуктовой ошибке, которую мы заметили, когда приложение попробовали первые реальные пользователи.
+Следующая статья — о первой настоящей функции веб-приложения: работе с задачами. Мы превратим прототип Laraue Boards из HTML-шаблона, сгенерированного ИИ, в настоящие Vue-компоненты, которые работают с бэкендом по API, и расскажем о первой продуктовой ошибке, которую мы заметили, когда приложение попробовали первые реальные пользователи.

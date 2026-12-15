@@ -1,13 +1,13 @@
 ---
-title: Деплой Nuxt Telegram Mini App. Настройка HTTPS на nginx с Let's Encrypt. Новый мини-апп через BotFather
-description: Часть 7 цикла о разработке Telegram-таск-трекера небольшой командой. Как задеплоить Nuxt Telegram Mini App за nginx с HTTPS: поддомен, конфигурация nginx, первый сертификат Let's Encrypt и автопродление через certbot, регистрация в BotFather, локальное тестирование через ngrok и что делать, если Mini App показывает «Welcome to nginx!».
+title: Как развернуть Telegram Mini App на Nuxt, настроить HTTPS в nginx и зарегистрировать приложение через BotFather
+description: Часть 7 цикла о разработке Telegram-таск-трекера небольшой командой. Как развернуть Telegram Mini App на Nuxt за nginx и настроить HTTPS: поддомен, конфигурация nginx, первый сертификат Let's Encrypt и автопродление через certbot, регистрация в BotFather, локальное тестирование через ngrok и что делать, если Mini App показывает «Welcome to nginx!».
 seoTitle: Деплой Nuxt Telegram Mini App: nginx, HTTPS, Let's Encrypt
 seoDescription: Деплой Nuxt Mini App за nginx с HTTPS и certbot, BotFather, ngrok и что делать, если открывается «Welcome to nginx». Часть 7.
 type: article
 series: architecture-first
 part: 7
 createdAt: 2026-06-23 12:00
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, nuxt, telegram, deployment]
 ---
@@ -84,7 +84,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
 </template>
 ```
 
-## GitHub CI-пайплайн фронтенда
+## Сборка фронтенда в GitHub Actions
 
 Пайплайн фронтенда [`build-and-publish.yml`](https://github.com/Laraue/laraue-boards/blob/master/.github/workflows/build-and-publish.yml) собирает Nuxt-приложение как SPA и выгружает результат сборки на VPS:
 
@@ -128,7 +128,7 @@ jobs:
 
 Мы используем `nuxt generate`, а не `nuxt build`, чтобы получить полностью статичный сайт с HTML, CSS и JavaScript-файлами. Так nginx отдаёт обычные файлы, рендерингом занимается браузер, и не нужно тратить ресурсы на Node-процесс. Если какую-то часть контента понадобится открыть поисковикам, фронтенд перейдёт на серверный рендеринг (SSR) — в Nuxt это делается в несколько кликов.
 
-## Разворачивание Mini App на поддомене с HTTPS
+## Развёртывание Mini App на поддомене с HTTPS
 
 Приложение собрано, файлы лежат на сервере — теперь нужно открыть к нему доступ извне. У Telegram есть требование: **в Mini App может быть открыт только HTTPS адрес с валидным сертификатом**. Поэтому к приложению придётся привязать домен (в нашем случае поддомен) с действующим HTTPS-сертификатом и раздавать по этому адресу файлы приложения.
 
@@ -258,7 +258,7 @@ certbot:
 
 Главная проблема в этой схеме — первое получение сертификата. `certbot renew` продлевает только уже существующий сертификат, поэтому первый приходится получать иначе.
 
-### Проблема курицы и яйца: nginx не стартует без сертификата, сертификат не получить без nginx
+### Как впервые запустить nginx, если сертификата ещё нет
 
 Server-блок порта 443 ссылается на файлы сертификата через `ssl_certificate` и `ssl_certificate_key`. Если этих файлов нет, **nginx отказывается стартовать**. Но сертификат нельзя получить, пока nginx не запущен и не дает доступа к папке с ACME-challenge.
 
@@ -291,7 +291,7 @@ Server-блок порта 443 ссылается на файлы сертифи
 2. **`root` указывает не в ту папку.** В нашей схеме приложение примонтировано в `/usr/share/nginx/html/note-to-board-frontend`, а стандартная страница лежит в родительской папке `/usr/share/nginx/html`. С `root /usr/share/nginx/html;` nginx находит стандартный `index.html` и показывает приветствие.
 3. **Ваша конфигурация не загрузилась.** Контейнер всё ещё работает на стандартном конфиге: Dockerfile не скопировал ваш `nginx.conf`, или контейнер не пересобрали или не перезагрузили после изменений.
 
-Чтобы понять, какая из причин ваша, посмотрите, что nginx реально загрузил и что он отвечает на ваше имя:
+Чтобы найти причину, проверьте, какую конфигурацию загрузил nginx и как он отвечает на запросы к вашему домену:
 
 ```bash
 # активная конфигурация с реальными значениями server_name, listen и root
