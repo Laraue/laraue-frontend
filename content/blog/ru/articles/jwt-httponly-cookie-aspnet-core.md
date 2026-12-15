@@ -1,6 +1,6 @@
 ---
 title: JWT в HttpOnly-cookie вместо localStorage — авторизация через cookie в ASP.NET Core и Nuxt
-description: Часть 24 цикла о разработке Telegram-таск-трекера небольшой командой. Как токен веб-приложения переехал из localStorage в HttpOnly-cookie: как ASP.NET Core читает JWT из cookie, что для этого понадобилось фронтенду на Nuxt, как настроить CORS и как мы упростили локальный запуск проекта.
+description: Часть 24 цикла о разработке Telegram-таск-трекера небольшой командой. Почему мы перенесли JWT из localStorage в HttpOnly-cookie, как настроили ASP.NET Core, Nuxt и CORS и что упростили при локальном запуске проекта.
 seoTitle: JWT в HttpOnly-cookie в ASP.NET Core: SameSite и CORS
 seoDescription: Часть 24: JWT в HttpOnly-cookie вместо localStorage в ASP.NET Core и Nuxt — параметры cookie, SameSite, CORS с credentials и пересылка cookie при SSR.
 type: article
@@ -23,7 +23,7 @@ tags: [devlog, dotnet, nuxt, authentication, architecture]
 2. Cookie две — для токена пользователя и для токена организации. Обе `HttpOnly`, `SameSite=Lax`, а за пределами локальной разработки ещё и `Secure`.
 3. ASP.NET Core берёт токен из cookie. Заголовок `Authorization` после этой итерации больше не используется: и веб-приложение, и тесты авторизуются через cookie.
 4. Фронтенд отправляет запросы с `credentials: 'include'`, а при серверном рендеринге Nuxt пересылает cookie входящего запроса в API.
-5. В продакшене API живёт на том же домене, что и фронтенд, поэтому CORS нужен только для локальной разработки и для Telegram.
+5. В продакшене API доступен на том же домене, что и фронтенд, поэтому CORS нужен только для локальной разработки и для Telegram.
 6. Для локального запуска появились `docker-compose.yml` с PostgreSQL и тестовые настройки разработки.
 
 ## Почему cookie, а не localStorage
@@ -73,7 +73,7 @@ Cookie две, потому что токенов два: токен польз�
 - `HttpOnly` — JavaScript на странице не может прочитать cookie.
 - `SameSite=Lax` — браузер не отправляет cookie с запросами, которые инициирует чужой сайт (например, с формой или картинкой на другом домене), но отправляет при обычном переходе по ссылке на наш сайт.
 - `Secure` — cookie уходит только по HTTPS. Локально проект работает по HTTP, поэтому в режиме разработки флаг выключен.
-- `MaxAge` — год: cookie живёт долго, и входить заново почти не приходится.
+- `MaxAge` — один год, поэтому повторно входить в приложение приходится редко.
 
 Эндпоинты входа через Telegram теперь не только возвращают токен, но и записывают его в cookie, а для выхода появился отдельный эндпоинт, который удаляет обе cookie:
 
@@ -108,7 +108,7 @@ private static void ReadTokenFromCookie(JwtBearerOptions options, string cookie)
 
 ## Что поменялось во фронтенде
 
-Код, который сохранял токен в localStorage, из фронтенда убрали. Клиент API отправляет запросы с `credentials: 'include'`, чтобы браузер прикладывал cookie:
+Код, который сохранял токен в localStorage, из фронтенда убрали. Клиент API отправляет запросы с `credentials: 'include'`, чтобы браузер отправлял вместе с ними cookie:
 
 ```ts
 export const createApiClient = (baseUrl: string) =>
@@ -177,7 +177,7 @@ volumes:
 ## Итоги
 
 - **Токен — в HttpOnly-cookie, а не в localStorage.** JavaScript на странице его не видит, а браузер отправляет его сам.
-- **Две cookie для двух токенов.** Пользователь и организация, обе `HttpOnly`, `SameSite=Lax` и `Secure` вне локальной разработки.
+- **Две cookie для двух токенов.** Одна для пользователя, другая для организации. Для обеих задаём `HttpOnly` и `SameSite=Lax`, а вне локальной среды — ещё и `Secure`.
 - **Заголовок `Authorization` больше не нужен.** Токен передаётся только в cookie.
 - **При SSR cookie пересылаются в API.** Иначе сервер Nuxt не знает, кто открыл страницу.
 - **CORS только там, где он нужен.** В продакшене фронтенд и API на одном домене.
