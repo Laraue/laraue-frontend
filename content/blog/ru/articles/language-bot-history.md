@@ -6,7 +6,7 @@ seoDescription: Архитектура Telegram-бота с открытым и�
 type: article
 tags: [dotnet, telegram, ai, language-learning]
 createdAt: 2025-04-17
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [learn-language]
 ---
 **[Laraue.Apps.LearnLanguage](https://github.com/Laraue/Laraue.Apps.LearnLanguage)** — Telegram-бот с открытым исходным кодом, который помогает учить слова на нескольких языках. В этой статье разбираем архитектуру, технические решения и детали реализации — пригодится, если вы делаете Telegram-бота на C#, проектируете пайплайн с ИИ-переводом или просто хотите посмотреть, как устроено работающее в продакшене приложение для изучения языков.

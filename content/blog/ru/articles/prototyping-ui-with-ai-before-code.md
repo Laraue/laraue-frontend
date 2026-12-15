@@ -6,7 +6,7 @@ type: article
 series: architecture-first
 part: 2
 createdAt: 2026-06-19 17:00
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, product, ai]
 ---

@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 24
 createdAt: 2026-10-13 12:17
-updatedAt: 2026-10-13 12:56
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, dotnet, nuxt, authentication, architecture]
 ---

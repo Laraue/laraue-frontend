@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 13
 createdAt: 2026-07-01
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, dotnet, nuxt, telegram, authentication]
 ---

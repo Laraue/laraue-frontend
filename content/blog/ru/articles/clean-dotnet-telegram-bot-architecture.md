@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 5
 createdAt: 2026-06-21
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [boards, telegram-net]
 tags: [devlog, dotnet, telegram, architecture]
 ---

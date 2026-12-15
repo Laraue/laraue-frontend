@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 28
 createdAt: 2026-10-30 19:54
-updatedAt: 2026-10-30 21:06
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, dotnet, authentication, database]
 ---

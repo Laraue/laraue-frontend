@@ -6,7 +6,7 @@ seoDescription: Почему мы удалили свой .NET-бэкенд дл
 type: article
 featured: true
 createdAt: 2026-10-02 19:50
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [cms-backend]
 tags: [dotnet, nuxt, architecture, open-source]
 ---

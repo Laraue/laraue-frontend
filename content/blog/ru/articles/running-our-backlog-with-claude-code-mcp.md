@@ -8,7 +8,7 @@ series: architecture-first
 part: 27
 featured: true
 createdAt: 2026-10-02 10:31
-updatedAt: 2026-10-30 19:54
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, ai, task-tracker, dotnet]
 ---

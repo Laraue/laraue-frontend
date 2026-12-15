@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 25
 createdAt: 2026-10-13 12:56
-updatedAt: 2026-10-13 13:39
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, dotnet, telegram, architecture, task-tracker]
 ---

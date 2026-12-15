@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 7
 createdAt: 2026-06-23 12:00
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, nuxt, telegram, deployment]
 ---

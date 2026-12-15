@@ -8,7 +8,7 @@ featured: true
 series: architecture-first
 part: 8
 createdAt: 2026-06-24 08:00
-updatedAt: 2026-10-28
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, dotnet, nuxt, telegram, authentication]
 ---

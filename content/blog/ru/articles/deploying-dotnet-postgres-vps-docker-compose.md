@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 6
 createdAt: 2026-06-22 12:00
-updatedAt: 2026-10-13 12:23
+updatedAt: 2026-12-15 17:42
 projects: [boards]
 tags: [devlog, dotnet, database, deployment]
 ---
