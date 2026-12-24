@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 28
 createdAt: 2026-10-30 19:54
-updatedAt: 2026-12-15 17:42
+updatedAt: 2026-12-24 15:15
 projects: [boards]
 tags: [devlog, dotnet, authentication, database]
 ---
@@ -306,4 +306,4 @@ await context.Users
 
 ## Что дальше
 
-Следующая статья — о том, как мы ввели мягкое удаление для всех сущностей Boards и что из-за него пришлось поменять в уникальных индексах.
+[Следующая статья](soft-delete-postgresql-partial-unique-index) — о том, как мы ввели в Boards мягкое удаление и что из-за него пришлось поменять в уникальных индексах.
