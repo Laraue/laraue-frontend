@@ -99,7 +99,7 @@ await transaction.CommitAsync(cancellationToken);
 
 Deleting a status changed too. Its tasks used to move to the first of the board's remaining statuses. Now they are deleted together with it, as when a board or a space is deleted.
 
-Soft delete has a downside too: deleted data still takes up space in the database. We have no automatic cleanup. Data is erased for good only together with the account, at the user's request, as described in the [privacy policy](https://laraue.com/privacy).
+Soft delete has a downside too: deleted data still takes up space in the database. We have no automatic cleanup. Data is erased for good only together with the account, at the user's request, as described in the [privacy policy](https://laraue.com/privacy). We plan to hard-delete the data of a deleted organization: it will still be marked as deleted at once, and a background worker will then erase all of its data.
 
 ## A partial unique index in PostgreSQL for the space key
 
