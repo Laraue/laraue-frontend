@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 29
 createdAt: 2026-12-24 14:49
-updatedAt: 2026-12-24 14:49
+updatedAt: 2026-12-24 15:08
 projects: [boards]
 tags: [devlog, dotnet, database, architecture]
 ---
@@ -22,7 +22,7 @@ How soft delete works in Boards:
 1. It started with a bug: once a task was deleted, every record about it disappeared from the organization history, including the record of the deletion itself.
 2. A delete no longer erases the row. It fills in `DeletedAt` and `DeletedByUserId`. When a space is deleted, its boards, statuses and tasks are marked the same way.
 3. A space key is unique only among spaces that are not deleted: the unique index got the condition `deleted_at IS NULL`. The key of a deleted space can be used again.
-4. We have no EF Core global query filter. Ordinary queries start from `ActiveIssues()`, `ActiveSpaces()` and similar methods, and the history reads the whole tables.
+4. We have no EF Core global query filter: the condition should be visible in the query itself. Ordinary queries start from `ActiveIssues()`, `ActiveSpaces()` and similar methods, and reading the history takes deleted rows into account too.
 5. The explicit choice has a price: the condition was forgotten in several places, and we fixed those bugs after the release.
 
 ## Why the history disappeared together with the task
@@ -99,6 +99,8 @@ await transaction.CommitAsync(cancellationToken);
 
 Deleting a status changed too. Its tasks used to move to the first of the board's remaining statuses. Now they are deleted together with it, as when a board or a space is deleted.
 
+Soft delete has a downside too: deleted data still takes up space in the database. We have no automatic cleanup. Data is erased for good only together with the account, at the user's request, as described in the [privacy policy](https://laraue.com/privacy).
+
 ## A partial unique index in PostgreSQL for the space key
 
 A space key such as `BRD` is unique within an organization, and a unique index enforces that. With soft delete the row of a deleted space stays in the table, and an ordinary index would not allow a new space with the same key. The user would not see what the key was taken by.
@@ -126,9 +128,9 @@ The checks in the code had to follow the same condition. For example, when a spa
 
 ## Why there is no EF Core global query filter
 
-EF Core has `HasQueryFilter` for soft delete: the condition is set once in the model and added to every query for the entity. We decided against it.
+EF Core has `HasQueryFilter` for soft delete: the condition is set once in the model and added to every query for the entity. We decided against it because we prefer explicit to implicit. We want to open the code on GitHub and see right away how it works. A global filter is not visible in the query itself, and we would have to keep in mind that it exists.
 
-Some queries in Boards run through linq2db on top of the EF Core model, and we had not verified whether it honors `HasQueryFilter`. An ordinary condition in the query works the same way in both libraries. Besides, the history needs exactly the deleted rows.
+There was a technical reason too. Some queries in Boards run through linq2db on top of the EF Core model, and we had not verified whether it honors `HasQueryFilter`. An ordinary condition in the query works the same way in both libraries.
 
 So every query explicitly chooses which rows it works with. For ordinary reads we added extension methods:
 
@@ -205,6 +207,7 @@ The exception is checked in two forms because `SaveChangesAsync` wraps the Postg
 - **The service marks nested entities.** One `UPDATE` per table, all in one transaction.
 - **A space key is unique among spaces that are not deleted.** A partial index with the condition `deleted_at IS NULL` enforces it.
 - **There is no global filter.** Every query chooses between `ActiveX()` and the whole table. A forgotten condition has to be found by tests and in the logs.
+- **Deleted data takes up space in the database.** This is the downside of our solution: there is no automatic cleanup.
 - **Deleted data cannot be restored in the app yet.** The data for it is there, but we have not built the feature.
 
 ## What comes next
