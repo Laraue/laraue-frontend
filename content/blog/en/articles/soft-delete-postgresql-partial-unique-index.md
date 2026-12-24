@@ -6,8 +6,8 @@ seoDescription: Part 29: soft delete in PostgreSQL and EF Core — a deleted_at 
 type: article
 series: architecture-first
 part: 29
-createdAt: 2026-12-24 14:49
-updatedAt: 2026-12-24 15:14
+createdAt: 2026-12-24 15:15
+updatedAt: 2026-12-24 15:15
 projects: [boards]
 tags: [devlog, dotnet, database, architecture]
 ---
