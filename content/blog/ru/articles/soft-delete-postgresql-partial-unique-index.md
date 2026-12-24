@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 29
 createdAt: 2026-12-24 15:15
-updatedAt: 2026-12-24 15:15
+updatedAt: 2026-12-24 16:40
 projects: [boards]
 tags: [devlog, dotnet, database, architecture]
 ---
@@ -211,4 +211,4 @@ private static bool IsSpaceKeyViolation(Exception ex)
 
 ## Что дальше
 
-Профиль пользователя Boards хранится в отдельном сервисе Identity, общем для продуктов Laraue. О том, как мы объединяем пользователей разных продуктов, расскажем в отдельной статье.
+Профиль пользователя Boards хранится в отдельном сервисе Identity, общем для продуктов Laraue. О том, как мы объединяем пользователей разных продуктов, рассказываем в [отдельной статье](one-user-across-products-identity-service).

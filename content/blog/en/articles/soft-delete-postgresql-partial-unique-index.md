@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 29
 createdAt: 2026-12-24 15:15
-updatedAt: 2026-12-24 15:15
+updatedAt: 2026-12-24 16:40
 projects: [boards]
 tags: [devlog, dotnet, database, architecture]
 ---
@@ -211,4 +211,4 @@ The exception is checked in two forms because `SaveChangesAsync` wraps the Postg
 
 ## What comes next
 
-The profile of a Boards user lives in Identity, a separate service shared by the Laraue products. How we unify the users of different products is a subject for a separate article.
+The profile of a Boards user lives in Identity, a separate service shared by the Laraue products. How we unify the users of different products is covered in a [separate article](one-user-across-products-identity-service).
