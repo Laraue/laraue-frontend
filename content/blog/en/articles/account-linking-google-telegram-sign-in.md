@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 28
 createdAt: 2026-10-30 19:54
-updatedAt: 2026-10-30 21:06
+updatedAt: 2026-12-24 14:49
 projects: [boards]
 tags: [devlog, dotnet, authentication, database]
 ---
@@ -306,4 +306,4 @@ The alternative was short-lived access tokens with refresh tokens. That is a big
 
 ## What comes next
 
-The next article is about how we made soft delete work for every entity in Boards and what it changed in our unique indexes.
+The [next article](soft-delete-postgresql-partial-unique-index) is about how we introduced soft delete in Boards and what it changed in our unique indexes.
