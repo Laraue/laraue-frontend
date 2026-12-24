@@ -1,30 +1,30 @@
 ---
 title: One User Across Several Products — How Our .NET Identity Service Works
-description: How Laraue Boards and a vocabulary bot know that they are dealing with the same person. A simple internal gRPC service in .NET, a global user id, moving the users we already had, and two bugs we had to fix.
+description: How we see the total number of Laraue users and which products each of them uses. A simple internal gRPC service in .NET, a global user id, moving the users we already had, and two bugs we had to fix.
 seoTitle: One User Across Several Products: a .NET Identity Service
 seoDescription: A global user id for several products: an internal gRPC service in .NET, get-or-create without duplicates, moving existing users, and HTTP_1_1_REQUIRED.
 type: article
-createdAt: 2026-12-24 16:40
-updatedAt: 2026-12-24 16:40
+createdAt: 2026-12-24 17:04
+updatedAt: 2026-12-24 17:04
 projects: [boards, learn-language]
 tags: [dotnet, architecture, database, authentication]
 ---
 
-Laraue has several products, and one person can use two of them: manage tasks in [Laraue Boards](https://boards.laraue.com) and learn words in a [Telegram bot](language-bot-history). Each product has its own database and its own users table. This article is about Identity, the service that matches those records to one person.
+Laraue has several products, and one person can use two of them: manage tasks in [Laraue Boards](https://boards.laraue.com) and learn words in a [Telegram bot](language-bot-history). Each product has its own database and its own users table. This article is about Identity, the service that brings the users of both products together.
 
 ## The short version
 
-1. Identity gives a person a global id that is the same in every product. The products call it over gRPC, and it is not reachable from outside.
-2. When we started, it was not clear yet what exactly we would need, so we built a simple service for one task.
+1. We wanted to see how the total number of Laraue users grows and which products they use, and later to have one account for all products.
+2. For that we wrote a simple internal service. It gives a person a global id and records the products they have appeared in.
 3. Sign-in methods are stored separately from the user. So when Google sign-in was added, the users table did not have to change.
 4. Boards users got their global ids right in a migration, while for the bot we had to ask Identity about every user.
 5. Two bugs, one with the gRPC port and one with exception handling, were not found by the tests.
 
 ## Why we built our own service
 
-People signed in to both products through Telegram, and each product stored the Telegram id and the name itself. That was enough to match the users of the two databases, but only as long as everyone had Telegram.
+While users were stored only in the databases of the products, we had no overall picture. We wanted to see how the number of Laraue users grows as a whole and which products they use. We will also need such a database to have one Laraue account for all products later.
 
-We did not take a ready-made authentication server. At that moment we did not understand what we would need later, and decided to build something simple for one task: get an id shared by all products from a Telegram account. The first version of the service had a single method:
+At that moment we did not understand yet what a shared account would require, so we decided to build something simple for one task: bring the users together in one place. People signed in to both products through Telegram, and the first version of the service had a single method:
 
 ```protobuf
 service UserIdentityService {
@@ -44,9 +44,38 @@ message CreateUserIfNotExistsResponse {
 }
 ```
 
-If the Telegram account is already known, the method returns its owner; if not, it creates a new user. The `x-laraue-service-id` header tells which product is calling: the client is configured once when the product starts and adds the header to every call. Identity uses it to record which products a person uses.
+If the Telegram account is already known, the method returns its owner; if not, it creates a new user. The `x-laraue-service-id` header tells which product is calling: the client is configured once when the product starts and adds the header to every call.
 
 The code of the service is [on GitHub](https://github.com/Laraue/Laraue.Apps.Identity), and we publish the contract together with the client as a NuGet package.
+
+## How many users we have and what they use
+
+When this method is called, Identity checks whether the product is already recorded for the user, and adds a row if it is not:
+
+```csharp
+public class UserService
+{
+    public Guid UserId { get; set; }
+
+    public ServiceId ServiceId { get; set; }
+
+    public DateTimeOffset FirstSeenAt { get; set; }
+}
+```
+
+There is one row per user and product, with the date of the first call. At first the data was only collected, and a month later we added metrics: every 30 seconds Identity counts the users in the database and exposes the numbers to Prometheus. This is how the users of each product are counted:
+
+```csharp
+var byService = await context.UserServices
+    .Where(x => x.User!.MergedIntoUserId == null)
+    .GroupBy(x => x.ServiceId)
+    .Select(x => new { ServiceId = x.Key, Count = x.LongCount() })
+    .ToListAsync(cancellationToken);
+```
+
+A person who uses both Boards and the bot counts in both products, but only once in the total. Users who were merged into others when linking accounts are not counted.
+
+A Grafana dashboard shows the total number of users, the users of each product and new sign-ups. A separate chart shows how many existing users started using one more product. The data of a single product cannot tell that.
 
 ## The user and the sign-in methods are separate
 
@@ -72,15 +101,15 @@ public class TelegramAccount
 
 The primary key of the table is the Telegram id itself. The value comes from outside, so the EF Core model marks it with `ValueGeneratedNever()`: by default EF Core expects the database to generate a numeric key.
 
-When Boards needed Google sign-in, a `GoogleAccount` table appeared next to it, and later a table for password sign-in, which is used by the people who review the app before it is listed in catalogs. The Telegram method stayed the same, and the bot, connected after that, sends a Telegram id and gets a `Guid`. How a second sign-in method is connected to the same user is described [in the article about account linking](account-linking-google-telegram-sign-in).
+When Boards needed Google sign-in, a `GoogleAccount` table appeared next to it. The Telegram method stayed the same, and the bot, connected after that, sends a Telegram id and gets a `Guid`. How a second sign-in method is connected to the same user is described [in the article about account linking](account-linking-google-telegram-sign-in).
 
 Later the profile moved to Identity too: the name other people see and the initials. Before that, Boards built them itself from the Telegram fields.
 
 ## What Identity does not do
 
-Identity does not verify Telegram and Google sign-ins and does not issue tokens. The Boards backend checks the Telegram signature and the Google token, and it issues the JWT. Identity receives data that is already verified. Passwords are the exception: their hashes are stored in Identity and checked there.
+Identity does not verify Telegram and Google sign-ins and does not issue tokens. The Boards backend checks the Telegram signature and the Google token and issues the JWT, and Identity receives data that is already verified.
 
-We have no single sign-on either: signing in to Boards does not affect the bot in any way. Only Boards has a web sign-in today. If a second product needs one, we plan to move the sign-in to Identity and make it an OIDC provider.
+There is no single account for all products and no single sign-on yet either. Only Boards has a web sign-in today. When a second product needs one, we plan to move the sign-in to Identity and make it an OIDC provider. By then every user will already have a global id.
 
 ## Create if missing: two requests at once
 
@@ -108,7 +137,7 @@ This code has a bug, described below.
 
 ## When Identity is unavailable
 
-On sign-up a product calls Identity first and only then creates a record in its own database. If Identity does not respond, the sign-up fails. We chose this order so that no product has users without a global id.
+On sign-up a product calls Identity first and only then creates a record in its own database. If Identity does not respond, the sign-up fails. We chose this order so that no product has users Identity does not know about.
 
 A user who is already registered is found in the product's own database, so an Identity outage does not stop them from signing in.
 
@@ -177,7 +206,7 @@ Now only a uniqueness violation is handled this way, and other errors reach the 
 
 ## Results
 
-- **One Telegram account is one global user.** It does not matter in which product the person appeared first.
-- **The product is responsible for signing in.** Identity knows who the person is but does not issue tokens.
-- **Nobody can sign up without Identity.** That is the price of every user having a global id.
-- **One person can still end up as two users.** For example, if they signed in to Boards with Google and use the bot through Telegram. They cannot connect that Telegram account in Boards: Identity does not give away an account whose owner is already known to another product. We cannot merge such users yet.
+- **We see the growth as a whole.** We know the total number of users, the number of users of each product, and how many people started using a second one.
+- **Sign-up depends on Identity.** If it is unavailable, a new user cannot sign up in any product.
+- **One account for all products is still ahead.** For now Identity stores the users, and each product is responsible for signing them in.
+- **One person can still end up as two users.** For example, if they signed in to Boards with Google and use the bot through Telegram. They cannot connect that Telegram account in Boards: Identity does not give away an account whose owner is already known to another product. We cannot merge such users yet, and they count twice in the total.
