@@ -18,7 +18,7 @@ Laraue has several products, and the same person can use two of them at once. Ea
 2. For that we wrote a simple internal service. It gives a person a global id and records the products they have appeared in.
 3. Sign-in methods are stored separately from the user. So when Google sign-in was added, the users table did not have to change.
 4. Users of the first product got their global ids right in a migration, while for the second one we had to ask Identity about every user.
-5. Some people could not sign up because their language code was too long, and the exception handling hid the cause.
+5. Because of our mistake some people could not sign up, and the exception handling hid the cause.
 
 ## Why we built our own service
 
