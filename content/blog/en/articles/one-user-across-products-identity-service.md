@@ -10,7 +10,7 @@ projects: [boards, learn-language]
 tags: [dotnet, architecture, database, authentication]
 ---
 
-Laraue has several products, and the same person can use two of them at once. Each product has its own database and its own users table. This article is about Identity, the service that brings the users of two products together.
+Laraue has several products, and the same person can use two of them at once. Each product has its own database and its own users table. This article is about Identity, the service that brings the users of several products together.
 
 ## The short version
 
