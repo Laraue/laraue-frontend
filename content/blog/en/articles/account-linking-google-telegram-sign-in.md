@@ -7,7 +7,7 @@ type: article
 series: architecture-first
 part: 28
 createdAt: 2026-10-30 19:54
-updatedAt: 2026-12-24 15:15
+updatedAt: 2026-12-25 14:12
 projects: [boards]
 tags: [devlog, dotnet, authentication, database]
 ---
@@ -100,7 +100,7 @@ public class User
 }
 ```
 
-Boards no longer stores the user's profile (name, language, email): it lives in Identity, a separate service shared by the Laraue products. How we unify users across products is a story for a separate article.
+Boards no longer stores the user's profile (name, language, email): it lives in Identity, a separate service shared by the Laraue products. How we unify users across products is covered in a [separate article](one-user-across-products-identity-service).
 
 Without Telegram, a user cannot save messages from chats, use the `/save` command or the inline search. We added a note to the sign-in and invite pages that these features work only with Telegram sign-in. Once linking arrived, the note was removed.
 
