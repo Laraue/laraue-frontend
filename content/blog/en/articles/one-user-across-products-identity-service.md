@@ -1,8 +1,8 @@
 ---
 title: One User Across Several Products — How Our .NET Identity Service Works
-description: How we see the total number of Laraue users and which products each of them uses. A simple internal gRPC service in .NET, a global user id, moving the users we already had, and two bugs we had to fix.
+description: How we see the total number of Laraue users and which products each of them uses. A simple internal gRPC service in .NET, a global user id, moving the users we already had, and a bug that broke sign-up.
 seoTitle: One User Across Several Products: a .NET Identity Service
-seoDescription: A global user id for several products: an internal gRPC service in .NET, get-or-create without duplicates, moving existing users, and HTTP_1_1_REQUIRED.
+seoDescription: A global user id for several products: an internal gRPC service in .NET, get-or-create without duplicates, Grafana metrics, and moving existing users.
 type: article
 createdAt: 2026-12-24 17:04
 updatedAt: 2026-12-24 17:04
@@ -18,7 +18,7 @@ Laraue has several products, and the same person can use two of them at once. Ea
 2. For that we wrote a simple internal service. It gives a person a global id and records the products they have appeared in.
 3. Sign-in methods are stored separately from the user. So when Google sign-in was added, the users table did not have to change.
 4. Users of the first product got their global ids right in a migration, while for the second one we had to ask Identity about every user.
-5. Two bugs, one with the gRPC port and one with exception handling, were not found by the tests.
+5. Some people could not sign up because their language code was too long, and the exception handling hid the cause.
 
 ## Why we built our own service
 
@@ -163,27 +163,6 @@ await db.Database.MigrateAsync();
 ```
 
 The backfill took only users without an id, so it could be started again after a failure. Users were processed in batches of 100, with a 50 ms pause between calls so as not to overload Identity. Once everyone had an id, we removed this code and went back to a plain `MigrateAsync()`.
-
-## gRPC without TLS: the HTTP_1_1_REQUIRED error
-
-Identity is reachable only inside the internal network, so it works without TLS. Besides gRPC, it needs ordinary HTTP endpoints for the health check and metrics. At first all of them shared one port:
-
-```csharp
-builder.WebHost.ConfigureKestrel(options =>
-    options.ConfigureEndpointDefaults(listen => listen.Protocols = HttpProtocols.Http1AndHttp2));
-```
-
-The integration tests passed, but every call to the running service failed with `HTTP_1_1_REQUIRED`. The client and the server agree on the protocol version while setting up a TLS connection, through the ALPN extension. Without TLS they cannot do that, and Kestrel uses only HTTP/1.1 on such a port, while gRPC needs HTTP/2. The tests did not show it because `WebApplicationFactory` runs in memory and does not use Kestrel's port settings.
-
-We split the ports:
-
-```csharp
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(grpcPort, listen => listen.Protocols = HttpProtocols.Http2);
-    options.ListenAnyIP(healthPort, listen => listen.Protocols = HttpProtocols.Http1);
-});
-```
 
 ## The language code that broke sign-up
 
