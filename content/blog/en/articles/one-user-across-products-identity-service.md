@@ -10,14 +10,14 @@ projects: [boards, learn-language]
 tags: [dotnet, architecture, database, authentication]
 ---
 
-Laraue has several products, and one person can use two of them: manage tasks in [Laraue Boards](https://boards.laraue.com) and learn words in a [Telegram bot](language-bot-history). Each product has its own database and its own users table. This article is about Identity, the service that brings the users of both products together.
+Laraue has several products, and the same person can use two of them at once. Each product has its own database and its own users table. This article is about Identity, the service that brings the users of two products together.
 
 ## The short version
 
 1. We wanted to see how the total number of Laraue users grows and which products they use, and later to have one account for all products.
 2. For that we wrote a simple internal service. It gives a person a global id and records the products they have appeared in.
 3. Sign-in methods are stored separately from the user. So when Google sign-in was added, the users table did not have to change.
-4. Boards users got their global ids right in a migration, while for the bot we had to ask Identity about every user.
+4. Users of the first product got their global ids right in a migration, while for the second one we had to ask Identity about every user.
 5. Two bugs, one with the gRPC port and one with exception handling, were not found by the tests.
 
 ## Why we built our own service
@@ -73,7 +73,7 @@ var byService = await context.UserServices
     .ToListAsync(cancellationToken);
 ```
 
-A person who uses both Boards and the bot counts in both products, but only once in the total. Users who were merged into others when linking accounts are not counted.
+A person who uses both [Laraue Boards](https://boards.laraue.com) and the [Telegram bot for learning words](language-bot-history) counts in both products, but only once in the total. Users who were merged into others when linking accounts are not counted.
 
 A Grafana dashboard shows the total number of users, the users of each product and new sign-ups. A separate chart shows how many existing users started using one more product. The data of a single product cannot tell that.
 
