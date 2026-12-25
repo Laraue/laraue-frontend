@@ -4,8 +4,8 @@ description: How we see the total number of Laraue users and which products each
 seoTitle: One User Across Several Products: a .NET Identity Service
 seoDescription: A global user id for several products: an internal gRPC service in .NET, get-or-create without duplicates, Grafana metrics, and moving existing users.
 type: article
-createdAt: 2026-12-24 17:04
-updatedAt: 2026-12-24 17:04
+createdAt: 2026-12-25 14:12
+updatedAt: 2026-12-25 14:12
 projects: [boards, learn-language]
 tags: [dotnet, architecture, database, authentication]
 ---

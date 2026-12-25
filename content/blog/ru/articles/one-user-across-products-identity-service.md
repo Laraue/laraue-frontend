@@ -4,8 +4,8 @@ description: Как мы следим за ростом аудитории Larau
 seoTitle: Один пользователь в нескольких продуктах: сервис на .NET
 seoDescription: Глобальный id для нескольких продуктов: внутренний gRPC-сервис на .NET, get-or-create без дублей, метрики в Grafana и перенос существующих пользователей.
 type: article
-createdAt: 2026-12-24 17:04
-updatedAt: 2026-12-24 17:04
+createdAt: 2026-12-25 14:12
+updatedAt: 2026-12-25 14:12
 projects: [boards, learn-language]
 tags: [dotnet, architecture, database, authentication]
 ---
